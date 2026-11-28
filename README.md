@@ -88,22 +88,13 @@ Copy public key to remote server (as usual):
 $ ssh-copy-id ~/.ssh/id_yubikey
 ```
 
-Start ssh-agent and add key (as usual):
+Login to remote server:
 
 ```
-$ eval `ssh-agent`
-$ ssh-add ~/.ssh/id_yubikey
+$ ssh -i ~/.ssh/myyubikey server
 ```
 
-Login to remote server. 
 You should be asked for the pin of the Yubikey, and you have to touch the Yubikey (Yubikey blinks) to prove your physical presence.
-
-The authentication also works with agent forwarding, i.e., whenever you log in from the remote machine into another remote machine via ssh, you will be asked for the pin and have to touch the key. Add the following lines to your local ssh configuration in `~/.ssh/config` to enable agent forwarding:
-
-```
-Host foo.bar
-    ForwardAgent yes
-```
 
 To use the generated private key on another machine, insert the Yubikey on the other machine and type:
 
@@ -112,4 +103,15 @@ $ ssh-keygen -K
 ```
 
 This will create a private key file on the machine, which is just a pointer to the Yubikey (the actual key always remains on the Yubikey). 
+
+If you are using the ssh key for authentication with a Git server like Github, then you can tell ssh to use the Yubikey for authentication to this server by adding the following to `~/.ssh/config`:
+
+```
+Host github.com
+    User git
+    IdentityFile ~/.ssh/myyubikey
+    IdentitiesOnly yes
+```
+
+Note that you are not using an ssh agent anymore since the private key should not be stored in main memory but resides on the Yubikey. 
 
